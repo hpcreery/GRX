@@ -1,7 +1,6 @@
 import {
   ActionIcon,
   AppShell,
-  Autocomplete,
   Box,
   Burger,
   Button,
@@ -15,6 +14,7 @@ import {
   useMantineColorScheme,
 } from "@mantine/core"
 import { useDisclosure } from "@mantine/hooks"
+import { spotlight } from "@mantine/spotlight"
 import {
   IconBook2,
   IconBrackets,
@@ -33,6 +33,7 @@ import {
 import { createRootRoute, Link, Outlet, useNavigate, useRouter, useRouterState } from "@tanstack/react-router"
 import type { JSX } from "react"
 import { useEffect, useRef } from "react"
+import { DocsSearch, DocsSearchButton } from "../components/DocsSearch"
 import icon from "../../resources/icons/32x32.png"
 import AppShellClasses from "../styles/AppShell.module.css"
 import classes from "../styles/HeaderSearch.module.css"
@@ -49,7 +50,6 @@ import { Route as ViewerReadFileRoute } from "./viewer/read-file"
 import { Route as ViewerShortcutsRoute } from "./viewer/shortcuts"
 import { Route as ViewerInstallRoute } from "./viewer/install"
 import { Route as SystemRequirementsRoute } from "./viewer/requirements"
-
 
 export const Route = createRootRoute({
   component: App,
@@ -70,50 +70,54 @@ type HeaderLink = {
 }
 
 const headerLinks: HeaderLink[] = [
-  { to: () => ViewerRoute.to, label: "Viewer", pages: [
-    {
-      key: "viewer-overview",
-      to: () => ViewerRoute.to,
-      label: "Overview",
-      description: "",
-      icon: <IconBook2 size={16} />,
-    },
-    {
-      key: "viewer-requirements",
-      to: () => SystemRequirementsRoute.to,
-      label: "System Requirements",
-      description: "Minimum system requirements for the viewer",
-      icon: <IconBrandGithub size={16} />,
-    },
-    {
-      key: "viewer-install",
-      to: () => ViewerInstallRoute.to,
-      label: "Installation",
-      description: "How to install and use the viewer",
-      icon: <IconDownload size={16} />,
-    },
-    {
-      key: "viewer-read-file",
-      to: () => ViewerReadFileRoute.to,
-      label: "Reading Files",
-      description: "Open artwork files in the viewer",
-      icon: <IconFileImport size={16} />,
-    },
-    {
-      key: "viewer-shortcuts",
-      to: () => ViewerShortcutsRoute.to,
-      label: "Keyboard Shortcuts",
-      description: "Hotkeys for tools and display modes",
-      icon: <IconKeyboard size={16} />,
-    },
-    {
-      key: "viewer-mouse",
-      to: () => ViewerMouseRoute.to,
-      label: "Mouse and Gestures",
-      description: "Pan, zoom, rotate, select and measure",
-      icon: <IconMouse size={16} />,
-    },
-  ] },
+  {
+    to: () => ViewerRoute.to,
+    label: "Viewer",
+    pages: [
+      {
+        key: "viewer-overview",
+        to: () => ViewerRoute.to,
+        label: "Overview",
+        description: "",
+        icon: <IconBook2 size={16} />,
+      },
+      {
+        key: "viewer-requirements",
+        to: () => SystemRequirementsRoute.to,
+        label: "System Requirements",
+        description: "Minimum system requirements for the viewer",
+        icon: <IconBrandGithub size={16} />,
+      },
+      {
+        key: "viewer-install",
+        to: () => ViewerInstallRoute.to,
+        label: "Installation",
+        description: "How to install and use the viewer",
+        icon: <IconDownload size={16} />,
+      },
+      {
+        key: "viewer-read-file",
+        to: () => ViewerReadFileRoute.to,
+        label: "Reading Files",
+        description: "Open artwork files in the viewer",
+        icon: <IconFileImport size={16} />,
+      },
+      {
+        key: "viewer-shortcuts",
+        to: () => ViewerShortcutsRoute.to,
+        label: "Keyboard Shortcuts",
+        description: "Hotkeys for tools and display modes",
+        icon: <IconKeyboard size={16} />,
+      },
+      {
+        key: "viewer-mouse",
+        to: () => ViewerMouseRoute.to,
+        label: "Mouse and Gestures",
+        description: "Pan, zoom, rotate, select and measure",
+        icon: <IconMouse size={16} />,
+      },
+    ],
+  },
   {
     to: () => EngineRoute.to,
     label: "Engine",
@@ -192,20 +196,23 @@ export default function App(): JSX.Element {
           }}
         />
       ))
-      return opened ? <NavLink
-        defaultOpened={true}
-        classNames={NavLinkClasses}
-        variant="subtle"
-        key={link.to()}
-        active={pathname.startsWith(link.to())}
-        label={link.label}
-        description=""
-        leftSection={link.pages[0].icon}
-      >
-      {children}
-      </NavLink> : children
+      return opened ? (
+        <NavLink
+          defaultOpened={true}
+          classNames={NavLinkClasses}
+          variant="subtle"
+          key={link.to()}
+          active={pathname.startsWith(link.to())}
+          label={link.label}
+          description=""
+          leftSection={link.pages[0].icon}
+        >
+          {children}
+        </NavLink>
+      ) : (
+        children
+      )
     })
-  
 
   const headerItems = headerLinks.map((link) => (
     <Button key={link.label} variant={pathname.includes(link.to()) ? "light" : "subtle"} onClick={() => navigate({ to: link.to() })}>
@@ -214,96 +221,96 @@ export default function App(): JSX.Element {
   ))
 
   return (
-    <AppShell
-      padding="xl"
-      layout="default"
-      header={{ height: 80 }}
-      navbar={{ width: 300, breakpoint: "md", collapsed: { mobile: !opened } }}
-      aside={{ width: 280, breakpoint: "md", collapsed: { mobile: true, desktop: false } }}
-      classNames={AppShellClasses}
-    >
-      <AppShell.Header>
-        <Group h="100%" px="xl" justify="space-between" wrap="nowrap">
-          <Group gap="md" wrap="nowrap" px="xl">
-            <Burger opened={opened} onClick={toggle} hiddenFrom="md" size="sm" />
-            <Link to="/" style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", color: "inherit", textDecoration: "none" }}>
-              <img src={icon} alt="GRX Docs" />
-              <Title order={2}>GRX Docs</Title>
-            </Link>
-            <Group ml={10} gap={5} className={classes.links} visibleFrom="sm">
-              {headerItems}
+    <>
+      <DocsSearch />
+      <AppShell
+        padding="xl"
+        layout="default"
+        header={{ height: 80 }}
+        navbar={{ width: 300, breakpoint: "md", collapsed: { mobile: !opened } }}
+        aside={{ width: 280, breakpoint: "md", collapsed: { mobile: true, desktop: false } }}
+        classNames={AppShellClasses}
+      >
+        <AppShell.Header>
+          <Group h="100%" px="xl" justify="space-between" wrap="nowrap">
+            <Group gap="md" wrap="nowrap" px="xl">
+              <Burger opened={opened} onClick={toggle} hiddenFrom="md" size="sm" />
+              <Link to="/" style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", color: "inherit", textDecoration: "none" }}>
+                <img src={icon} alt="GRX Docs" />
+                <Title order={2}>GRX Docs</Title>
+              </Link>
+              <Group ml={10} gap={5} className={classes.links} visibleFrom="sm">
+                {headerItems}
+              </Group>
+            </Group>
+
+            <Group gap="md" wrap="nowrap" px="xl">
+              <DocsSearchButton />
+              <ActionIcon variant="transparent" aria-label="Search documentation" onClick={spotlight.open} hiddenFrom="xs">
+                <IconSearch size={18} />
+              </ActionIcon>
+              <ActionIcon
+                variant="transparent"
+                aria-label="Toggle color scheme"
+                onClick={() => toggleColorScheme()}
+                title={colorScheme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              >
+                {colorScheme === "dark" ? <IconSun size={18} /> : <IconMoon size={18} />}
+              </ActionIcon>
+              <ActionIcon variant="transparent" aria-label="GitHub" component="a" href="https://github.com/hpcreery/GRX" target="_blank">
+                <IconBrandGithub size={18} />
+              </ActionIcon>
             </Group>
           </Group>
+        </AppShell.Header>
 
-          <Group gap="md" wrap="nowrap" px="xl">
-            <Autocomplete
-              className={classes.search}
-              placeholder="Search"
-              leftSection={<IconSearch size={16} stroke={1.5} />}
-              data={["complete me"]}
-              visibleFrom="xs"
-            />
-            <ActionIcon
-              variant="transparent"
-              aria-label="Toggle color scheme"
-              onClick={() => toggleColorScheme()}
-              title={colorScheme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            >
-              {colorScheme === "dark" ? <IconSun size={18} /> : <IconMoon size={18} />}
-            </ActionIcon>
-            <ActionIcon variant="transparent" aria-label="GitHub" component="a" href="https://github.com/hpcreery/GRX" target="_blank">
-              <IconBrandGithub size={18} />
-            </ActionIcon>
-          </Group>
-        </Group>
-      </AppShell.Header>
+        <AppShell.Navbar>
+          <AppShell.Section>
+            <Text fw={600} size="sm" px="sm" pt="sm" pb="sm" ta="center">
+              {"Pages"}
+            </Text>
+          </AppShell.Section>
 
-      <AppShell.Navbar>
-        <AppShell.Section>
-          <Text fw={600} size="sm" px="sm" pt="sm" pb="sm" ta="center">
-            {"Pages"}
-          </Text>
-        </AppShell.Section>
+          <AppShell.Section component={ScrollArea} grow>
+            <Stack gap={6}>{pageItems}</Stack>
+          </AppShell.Section>
+        </AppShell.Navbar>
 
-        <AppShell.Section component={ScrollArea} grow>
-          <Stack gap={6}>{pageItems}</Stack>
-        </AppShell.Section>
-      </AppShell.Navbar>
+        <AppShell.Aside visibleFrom="md">
+          <AppShell.Section>
+            <Text fw={600} size="sm" px="sm" pt="xs" pb="sm" ta="center">
+              On this page
+            </Text>
+          </AppShell.Section>
 
-      <AppShell.Aside visibleFrom="md">
-        <AppShell.Section>
-          <Text fw={600} size="sm" px="sm" pt="xs" pb="sm" ta="center">
-            On this page
-          </Text>
-        </AppShell.Section>
+          <AppShell.Section component={ScrollArea} grow>
+            <Box id="toc-container">
+              <TableOfContents
+                reinitializeRef={reinitializeRef}
+                variant="none"
+                size="sm"
+                radius="0"
+                scrollSpyOptions={{
+                  selector: "#page-content :is(h1, h2, h3)",
+                }}
+                getControlProps={({ data }) => ({
+                  // onClick: () => data.getNode().scrollIntoView(),
+                  component: "a",
+                  href: `#${data.id}`,
+                  children: data.value,
+                })}
+                classNames={TableOfContentsClasses}
+              />
+            </Box>
+          </AppShell.Section>
+        </AppShell.Aside>
 
-        <AppShell.Section component={ScrollArea} grow>
-          <Box id="toc-container">
-            <TableOfContents
-              reinitializeRef={reinitializeRef}
-              variant="none"
-              size="sm"
-              radius="0"
-              scrollSpyOptions={{
-                selector: "#page-content :is(h1, h2, h3)",
-              }}
-              getControlProps={({ data }) => ({
-                // onClick: () => data.getNode().scrollIntoView(),
-                component: "a",
-                href: `#${data.id}`,
-                children: data.value,
-              })}
-              classNames={TableOfContentsClasses}
-            />
-          </Box>
-        </AppShell.Section>
-      </AppShell.Aside>
-
-      <AppShell.Main className="main">
-        <Stack gap="lg" mx="auto" maw={1000}>
-          <Outlet />
-        </Stack>
-      </AppShell.Main>
-    </AppShell>
+        <AppShell.Main className="main">
+          <Stack gap="lg" mx="auto" maw={1000}>
+            <Outlet />
+          </Stack>
+        </AppShell.Main>
+      </AppShell>
+    </>
   )
 }

@@ -1,6 +1,7 @@
 import "@mantine/core/styles.css"
 import "./styles/main.css"
 import '@mantine/code-highlight/styles.css';
+import "@mantine/spotlight/styles.css"
 import { CodeHighlightAdapterProvider, createShikiAdapter } from "@mantine/code-highlight"
 import { createTheme, MantineProvider, rem } from "@mantine/core"
 import { createRouter, RouterProvider } from "@tanstack/react-router"

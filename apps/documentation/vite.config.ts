@@ -2,6 +2,7 @@ import { resolve } from "node:path"
 import { tanstackRouter } from "@tanstack/router-plugin/vite"
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
+import { docsSearchIndex } from "./plugins/docs-search-index"
 
 export default defineConfig({
   base: "./",
@@ -24,5 +25,6 @@ export default defineConfig({
       autoCodeSplitting: true,
     }),
     react(),
+    docsSearchIndex(),
   ],
 })
