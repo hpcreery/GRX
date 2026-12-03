@@ -53,7 +53,7 @@ export function PreviewGallery({ previews, kind }: PreviewGalleryProps): JSX.Ele
       renderer.interface.update_view_zoom_fit_artwork(view.id)
     }
 
-    renderer.interface.set_engine_settings({ SHOW_DATUMS: true })
+    renderer.interface.update_engine_settings({ SHOW_DATUMS: true })
     renderer.onLoad(() => setReady(true))
 
     return () => {
@@ -147,9 +147,9 @@ export function PreviewGallery({ previews, kind }: PreviewGalleryProps): JSX.Ele
                           const x = event.clientX - rect.left
                           const y = rect.height - (event.clientY - rect.top)
                           renderer.interface.clear_view_measurements(view.id)
-                          renderer.interface.set_engine_settings({ SHOW_DATUMS: true, SNAP_MODE: "OFF" })
+                          renderer.interface.update_engine_settings({ SHOW_DATUMS: true, SNAP_MODE: "OFF" })
                           renderer.interface.create_view_measurement(view.id, [x, y])
-                          renderer.interface.set_engine_settings({ SHOW_DATUMS: true, SNAP_MODE: "EDGE" })
+                          renderer.interface.update_engine_settings({ SHOW_DATUMS: true, SNAP_MODE: "EDGE" })
                           renderer.interface.finish_view_measurement(view.id, [x, y])
                         }}
                       />

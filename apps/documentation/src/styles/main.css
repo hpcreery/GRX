@@ -20,6 +20,7 @@ body {
     linear-gradient(to right, color-mix(in oklab, var(--mantine-color-text) 8%, transparent) 1px, transparent 1px),
     linear-gradient(to bottom, color-mix(in oklab, var(--mantine-color-text) 8%, transparent) 1px, transparent 1px);
   mask-image: radial-gradient(circle at top, black 24%, transparent 78%);
+  z-index: -1;
 }
 
 #root {

@@ -249,6 +249,9 @@ export class Renderer {
     await engine.interface.update_view_box_from_dom_rect(element.id, scaleDOMRect(element.getBoundingClientRect(), this.canvasSettings.dpr))
 
     element.style.cursor = "grab"
+    // keydown events (arrow key panning) only reach elements that can take focus
+    if (element.tabIndex < 0) element.tabIndex = 0
+    element.style.outline = "none"
 
     element.onwheel = async (e): Promise<void> => {
       const { x: offsetX, y: offsetY, width, height } = scaleDOMRect(element.getBoundingClientRect(), this.canvasSettings.dpr)
@@ -391,7 +394,6 @@ export class Renderer {
       //   this.pointerSettings.mode = 'move'
       //   element.style.cursor = 'grab'
       // }
-      console.log(e.key)
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
         const isDragging = await engine.interface.read_pointer_grab(element.id)
         if (isDragging) return

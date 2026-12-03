@@ -15,7 +15,21 @@ import {
   useMantineColorScheme,
 } from "@mantine/core"
 import { useDisclosure } from "@mantine/hooks"
-import { IconBook2, IconBrackets, IconBrandGithub, IconComponents, IconForms, IconSearch, IconDownload, IconMoon, IconSun } from "@tabler/icons-react"
+import {
+  IconBook2,
+  IconBrackets,
+  IconBrandGithub,
+  IconComponents,
+  IconDownload,
+  IconFileImport,
+  IconForms,
+  IconKeyboard,
+  IconMouse,
+  IconMoon,
+  IconSearch,
+  IconSun,
+  IconTerminal2,
+} from "@tabler/icons-react"
 import { createRootRoute, Link, Outlet, useNavigate, useRouter, useRouterState } from "@tanstack/react-router"
 import type { JSX } from "react"
 import { useEffect, useRef } from "react"
@@ -29,6 +43,10 @@ import { Route as EngineRoute } from "./engine"
 import { Route as EngineShapesRoute } from "./engine/shapes"
 import { Route as EngineSymbolsRoute } from "./engine/symbols"
 import { Route as EngineIntegrationRoute } from "./engine/integration"
+import { Route as EngineLibraryRoute } from "./engine/library"
+import { Route as ViewerMouseRoute } from "./viewer/mouse"
+import { Route as ViewerReadFileRoute } from "./viewer/read-file"
+import { Route as ViewerShortcutsRoute } from "./viewer/shortcuts"
 import { Route as ViewerInstallRoute } from "./viewer/install"
 import { Route as SystemRequirementsRoute } from "./viewer/requirements"
 
@@ -61,6 +79,13 @@ const headerLinks: HeaderLink[] = [
       icon: <IconBook2 size={16} />,
     },
     {
+      key: "viewer-requirements",
+      to: () => SystemRequirementsRoute.to,
+      label: "System Requirements",
+      description: "Minimum system requirements for the viewer",
+      icon: <IconBrandGithub size={16} />,
+    },
+    {
       key: "viewer-install",
       to: () => ViewerInstallRoute.to,
       label: "Installation",
@@ -68,11 +93,25 @@ const headerLinks: HeaderLink[] = [
       icon: <IconDownload size={16} />,
     },
     {
-      key: "viewer-requirements",
-      to: () => SystemRequirementsRoute.to,
-      label: "System Requirements",
-      description: "Minimum system requirements for the viewer",
-      icon: <IconBrandGithub size={16} />,
+      key: "viewer-read-file",
+      to: () => ViewerReadFileRoute.to,
+      label: "Reading Files",
+      description: "Open artwork files in the viewer",
+      icon: <IconFileImport size={16} />,
+    },
+    {
+      key: "viewer-shortcuts",
+      to: () => ViewerShortcutsRoute.to,
+      label: "Keyboard Shortcuts",
+      description: "Hotkeys for tools and display modes",
+      icon: <IconKeyboard size={16} />,
+    },
+    {
+      key: "viewer-mouse",
+      to: () => ViewerMouseRoute.to,
+      label: "Mouse and Gestures",
+      description: "Pan, zoom, rotate, select and measure",
+      icon: <IconMouse size={16} />,
     },
   ] },
   {
@@ -106,6 +145,13 @@ const headerLinks: HeaderLink[] = [
         label: "Integration",
         description: "Developer Implementation Guide",
         icon: <IconBrackets size={16} />,
+      },
+      {
+        key: "library",
+        to: () => EngineLibraryRoute.to,
+        label: "Library Usage",
+        description: "Commands for using GRX as a library",
+        icon: <IconTerminal2 size={16} />,
       },
     ],
   },

@@ -10,22 +10,21 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ViewerIndexRouteImport } from './routes/viewer/index'
 import { Route as EngineIndexRouteImport } from './routes/engine/index'
-import { Route as ViewerRequirementsRouteImport } from './routes/viewer/requirements'
-import { Route as ViewerInstallRouteImport } from './routes/viewer/install'
-import { Route as EngineSymbolsRouteImport } from './routes/engine/symbols'
-import { Route as EngineShapesRouteImport } from './routes/engine/shapes'
 import { Route as EngineIntegrationRouteImport } from './routes/engine/integration'
+import { Route as EngineLibraryRouteImport } from './routes/engine/library'
+import { Route as EngineShapesRouteImport } from './routes/engine/shapes'
+import { Route as EngineSymbolsRouteImport } from './routes/engine/symbols'
+import { Route as ViewerIndexRouteImport } from './routes/viewer/index'
+import { Route as ViewerInstallRouteImport } from './routes/viewer/install'
+import { Route as ViewerMouseRouteImport } from './routes/viewer/mouse'
+import { Route as ViewerReadFileRouteImport } from './routes/viewer/read-file'
+import { Route as ViewerRequirementsRouteImport } from './routes/viewer/requirements'
+import { Route as ViewerShortcutsRouteImport } from './routes/viewer/shortcuts'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ViewerIndexRoute = ViewerIndexRouteImport.update({
-  id: '/viewer/',
-  path: '/viewer/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EngineIndexRoute = EngineIndexRouteImport.update({
@@ -33,19 +32,14 @@ const EngineIndexRoute = EngineIndexRouteImport.update({
   path: '/engine/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ViewerRequirementsRoute = ViewerRequirementsRouteImport.update({
-  id: '/viewer/requirements',
-  path: '/viewer/requirements',
+const EngineIntegrationRoute = EngineIntegrationRouteImport.update({
+  id: '/engine/integration',
+  path: '/engine/integration',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ViewerInstallRoute = ViewerInstallRouteImport.update({
-  id: '/viewer/install',
-  path: '/viewer/install',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EngineSymbolsRoute = EngineSymbolsRouteImport.update({
-  id: '/engine/symbols',
-  path: '/engine/symbols',
+const EngineLibraryRoute = EngineLibraryRouteImport.update({
+  id: '/engine/library',
+  path: '/engine/library',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EngineShapesRoute = EngineShapesRouteImport.update({
@@ -53,29 +47,67 @@ const EngineShapesRoute = EngineShapesRouteImport.update({
   path: '/engine/shapes',
   getParentRoute: () => rootRouteImport,
 } as any)
-const EngineIntegrationRoute = EngineIntegrationRouteImport.update({
-  id: '/engine/integration',
-  path: '/engine/integration',
+const EngineSymbolsRoute = EngineSymbolsRouteImport.update({
+  id: '/engine/symbols',
+  path: '/engine/symbols',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ViewerIndexRoute = ViewerIndexRouteImport.update({
+  id: '/viewer/',
+  path: '/viewer/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ViewerInstallRoute = ViewerInstallRouteImport.update({
+  id: '/viewer/install',
+  path: '/viewer/install',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ViewerMouseRoute = ViewerMouseRouteImport.update({
+  id: '/viewer/mouse',
+  path: '/viewer/mouse',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ViewerReadFileRoute = ViewerReadFileRouteImport.update({
+  id: '/viewer/read-file',
+  path: '/viewer/read-file',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ViewerRequirementsRoute = ViewerRequirementsRouteImport.update({
+  id: '/viewer/requirements',
+  path: '/viewer/requirements',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ViewerShortcutsRoute = ViewerShortcutsRouteImport.update({
+  id: '/viewer/shortcuts',
+  path: '/viewer/shortcuts',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/engine/integration': typeof EngineIntegrationRoute
+  '/engine/library': typeof EngineLibraryRoute
   '/engine/shapes': typeof EngineShapesRoute
   '/engine/symbols': typeof EngineSymbolsRoute
   '/viewer/install': typeof ViewerInstallRoute
+  '/viewer/mouse': typeof ViewerMouseRoute
+  '/viewer/read-file': typeof ViewerReadFileRoute
   '/viewer/requirements': typeof ViewerRequirementsRoute
+  '/viewer/shortcuts': typeof ViewerShortcutsRoute
   '/engine/': typeof EngineIndexRoute
   '/viewer/': typeof ViewerIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/engine/integration': typeof EngineIntegrationRoute
+  '/engine/library': typeof EngineLibraryRoute
   '/engine/shapes': typeof EngineShapesRoute
   '/engine/symbols': typeof EngineSymbolsRoute
   '/viewer/install': typeof ViewerInstallRoute
+  '/viewer/mouse': typeof ViewerMouseRoute
+  '/viewer/read-file': typeof ViewerReadFileRoute
   '/viewer/requirements': typeof ViewerRequirementsRoute
+  '/viewer/shortcuts': typeof ViewerShortcutsRoute
   '/engine': typeof EngineIndexRoute
   '/viewer': typeof ViewerIndexRoute
 }
@@ -83,10 +115,14 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/engine/integration': typeof EngineIntegrationRoute
+  '/engine/library': typeof EngineLibraryRoute
   '/engine/shapes': typeof EngineShapesRoute
   '/engine/symbols': typeof EngineSymbolsRoute
   '/viewer/install': typeof ViewerInstallRoute
+  '/viewer/mouse': typeof ViewerMouseRoute
+  '/viewer/read-file': typeof ViewerReadFileRoute
   '/viewer/requirements': typeof ViewerRequirementsRoute
+  '/viewer/shortcuts': typeof ViewerShortcutsRoute
   '/engine/': typeof EngineIndexRoute
   '/viewer/': typeof ViewerIndexRoute
 }
@@ -95,30 +131,42 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/engine/integration'
+    | '/engine/library'
     | '/engine/shapes'
     | '/engine/symbols'
     | '/viewer/install'
+    | '/viewer/mouse'
+    | '/viewer/read-file'
     | '/viewer/requirements'
+    | '/viewer/shortcuts'
     | '/engine/'
     | '/viewer/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/engine/integration'
+    | '/engine/library'
     | '/engine/shapes'
     | '/engine/symbols'
     | '/viewer/install'
+    | '/viewer/mouse'
+    | '/viewer/read-file'
     | '/viewer/requirements'
+    | '/viewer/shortcuts'
     | '/engine'
     | '/viewer'
   id:
     | '__root__'
     | '/'
     | '/engine/integration'
+    | '/engine/library'
     | '/engine/shapes'
     | '/engine/symbols'
     | '/viewer/install'
+    | '/viewer/mouse'
+    | '/viewer/read-file'
     | '/viewer/requirements'
+    | '/viewer/shortcuts'
     | '/engine/'
     | '/viewer/'
   fileRoutesById: FileRoutesById
@@ -126,10 +174,14 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   EngineIntegrationRoute: typeof EngineIntegrationRoute
+  EngineLibraryRoute: typeof EngineLibraryRoute
   EngineShapesRoute: typeof EngineShapesRoute
   EngineSymbolsRoute: typeof EngineSymbolsRoute
   ViewerInstallRoute: typeof ViewerInstallRoute
+  ViewerMouseRoute: typeof ViewerMouseRoute
+  ViewerReadFileRoute: typeof ViewerReadFileRoute
   ViewerRequirementsRoute: typeof ViewerRequirementsRoute
+  ViewerShortcutsRoute: typeof ViewerShortcutsRoute
   EngineIndexRoute: typeof EngineIndexRoute
   ViewerIndexRoute: typeof ViewerIndexRoute
 }
@@ -143,46 +195,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/viewer/': {
-      id: '/viewer/'
-      path: '/viewer'
-      fullPath: '/viewer/'
-      preLoaderRoute: typeof ViewerIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/engine/': {
       id: '/engine/'
       path: '/engine'
       fullPath: '/engine/'
       preLoaderRoute: typeof EngineIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/viewer/requirements': {
-      id: '/viewer/requirements'
-      path: '/viewer/requirements'
-      fullPath: '/viewer/requirements'
-      preLoaderRoute: typeof ViewerRequirementsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/viewer/install': {
-      id: '/viewer/install'
-      path: '/viewer/install'
-      fullPath: '/viewer/install'
-      preLoaderRoute: typeof ViewerInstallRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/engine/symbols': {
-      id: '/engine/symbols'
-      path: '/engine/symbols'
-      fullPath: '/engine/symbols'
-      preLoaderRoute: typeof EngineSymbolsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/engine/shapes': {
-      id: '/engine/shapes'
-      path: '/engine/shapes'
-      fullPath: '/engine/shapes'
-      preLoaderRoute: typeof EngineShapesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/engine/integration': {
@@ -192,16 +209,83 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EngineIntegrationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/engine/library': {
+      id: '/engine/library'
+      path: '/engine/library'
+      fullPath: '/engine/library'
+      preLoaderRoute: typeof EngineLibraryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/engine/shapes': {
+      id: '/engine/shapes'
+      path: '/engine/shapes'
+      fullPath: '/engine/shapes'
+      preLoaderRoute: typeof EngineShapesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/engine/symbols': {
+      id: '/engine/symbols'
+      path: '/engine/symbols'
+      fullPath: '/engine/symbols'
+      preLoaderRoute: typeof EngineSymbolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/viewer/': {
+      id: '/viewer/'
+      path: '/viewer'
+      fullPath: '/viewer/'
+      preLoaderRoute: typeof ViewerIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/viewer/install': {
+      id: '/viewer/install'
+      path: '/viewer/install'
+      fullPath: '/viewer/install'
+      preLoaderRoute: typeof ViewerInstallRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/viewer/mouse': {
+      id: '/viewer/mouse'
+      path: '/viewer/mouse'
+      fullPath: '/viewer/mouse'
+      preLoaderRoute: typeof ViewerMouseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/viewer/read-file': {
+      id: '/viewer/read-file'
+      path: '/viewer/read-file'
+      fullPath: '/viewer/read-file'
+      preLoaderRoute: typeof ViewerReadFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/viewer/requirements': {
+      id: '/viewer/requirements'
+      path: '/viewer/requirements'
+      fullPath: '/viewer/requirements'
+      preLoaderRoute: typeof ViewerRequirementsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/viewer/shortcuts': {
+      id: '/viewer/shortcuts'
+      path: '/viewer/shortcuts'
+      fullPath: '/viewer/shortcuts'
+      preLoaderRoute: typeof ViewerShortcutsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   EngineIntegrationRoute: EngineIntegrationRoute,
+  EngineLibraryRoute: EngineLibraryRoute,
   EngineShapesRoute: EngineShapesRoute,
   EngineSymbolsRoute: EngineSymbolsRoute,
   ViewerInstallRoute: ViewerInstallRoute,
+  ViewerMouseRoute: ViewerMouseRoute,
+  ViewerReadFileRoute: ViewerReadFileRoute,
   ViewerRequirementsRoute: ViewerRequirementsRoute,
+  ViewerShortcutsRoute: ViewerShortcutsRoute,
   EngineIndexRoute: EngineIndexRoute,
   ViewerIndexRoute: ViewerIndexRoute,
 }

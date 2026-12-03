@@ -1,6 +1,6 @@
 import { Badge, Button, Group, Stack, Text, Title } from "@mantine/core"
 import { IconArrowRight } from "@tabler/icons-react"
-import { createFileRoute, Link } from "@tanstack/react-router"
+import { createFileRoute } from "@tanstack/react-router"
 import { Route as EngineRoute } from "./engine"
 import { Route as ViewerRoute } from "./viewer"
 import type { JSX } from "react"

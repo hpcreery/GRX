@@ -1,5 +1,4 @@
-import { Box, Button, Card, Divider, List, Stack, Text, Title } from "@mantine/core"
-import { IconBrandGithub, IconDownload, IconTerminal } from "@tabler/icons-react"
+import { Divider, List, Stack, Text, Title } from "@mantine/core"
 import { createFileRoute } from "@tanstack/react-router"
 import type { JSX } from "react"
 
@@ -7,7 +6,7 @@ export const Route = createFileRoute("/viewer/requirements")({
   component: RouteComponent,
 })
 
-function RouteComponent() {
+function RouteComponent(): JSX.Element {
   return (
     <Stack id="page-content" gap="md">
       <Title id="system-requirements" order={1}>
@@ -25,7 +24,7 @@ function RouteComponent() {
         For the best experience, use the latest version of a modern web browser. GRX relies on WebGL 2.0 for rendering, so ensure your browser
         supports this technology.
       </Text>
-      <Divider my="md" />asdf
+      <Divider my="md" />
       <Title id="minimum-system-requirements" order={2} mb="xs">
         Minimum System Requirements
       </Title>

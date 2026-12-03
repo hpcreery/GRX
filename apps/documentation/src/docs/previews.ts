@@ -215,14 +215,9 @@ export function buildSymbolCode(preview: PreviewSpec, controls: Record<string, C
   return `${imports}\n\nconst shape = new Pad({\n  symbol: new ${symbolConstructor}({\n${symbolArgs}\n  }),\n})`
 }
 
-export function buildShapeCode(preview: PreviewSpec, controls: Record<string, ControlValue>): string {
+export function buildShapeCode(preview: PreviewSpec, _controls: Record<string, ControlValue>): string {
   const imports = shapeImportExamples[preview.id] ?? `import { Shape } from "@grx/artwork-format/shape"`
   const body = shapeCodeExamples[preview.id] ?? `const shape = ${preview.title}`
-  const controlEntries = Object.values(preview.variables)
-
-  if (controlEntries.length === 0) {
-    return `${imports}\n\n${body}`
-  }
 
   return `${imports}\n\n${body}`
 }
