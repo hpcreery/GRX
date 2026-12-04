@@ -1,12 +1,13 @@
 import "@mantine/core/styles.css"
 import "./styles/main.css"
-import '@mantine/code-highlight/styles.css';
+import "@mantine/code-highlight/styles.css"
 import "@mantine/spotlight/styles.css"
 import { CodeHighlightAdapterProvider, createShikiAdapter } from "@mantine/code-highlight"
 import { createTheme, MantineProvider, rem } from "@mantine/core"
 import { createRouter, RouterProvider } from "@tanstack/react-router"
 import ReactDOM from "react-dom/client"
 import { routeTree } from "./routeTree.gen"
+import "./assets/fonts/geist/Geist.css"
 
 // Shiki requires async code to load the highlighter
 async function loadShiki() {
@@ -29,10 +30,10 @@ const theme = createTheme({
     old: ["#C2C2C2", "#A7A7A7", "#919191", "#5E5E5E", "#393939", "#2D2D2D", "#262626", "#1B1B1B", "#141414", "#101010"],
     dark: ["#C2C2C2", "#A7A7A7", "#919191", "#5E5E5E", "#393939", "#2D2D2D", "#101010", "#0f0f0f", "#090909", "#000000"],
   },
-  fontFamily: "'IBM Plex Mono', monospace",
-  fontFamilyMonospace: "'IBM Plex Mono', monospace",
+  fontFamily: "'GeistMono-Regular', monospace",
+  fontFamilyMonospace: "'GeistMono-Regular', monospace",
   headings: {
-    fontFamily: "'IBM Plex Mono', monospace",
+    fontFamily: "'GeistMono-Bold', monospace",
   },
   lineHeights: {
     xs: "1.1",
