@@ -1,5 +1,5 @@
+import type { Surface } from "@grx/artwork-format/shape"
 import type { TShapeTransform } from "@grx/artwork-format/types"
-// import { type Bounds, type VectorizeResult, vectorizeMask } from "@grx/contours"
 import * as Comlink from "comlink"
 import type { mat3, vec2, vec3 } from "gl-matrix"
 import REGL from "regl"
@@ -8,6 +8,7 @@ import type { GridSettings, MeasurementSettings, RenderSettings, ViewSettings } 
 import { gridSettings, measurementSettings, settings } from "./settings"
 import type { ShapeDistance, ViewBox } from "./types"
 import { initStaticShaderCollections } from "./view/buffer-collections"
+import { type ContourizeOptions, Contourizer } from "./view/contourizer"
 import { initializeFontRenderer, initializeRenderers } from "./view/gl-commands"
 import { ViewRenderer } from "./view/view"
 import type { TViewTransform } from "./view/view-transform"
@@ -21,6 +22,9 @@ export interface Pointer {
 export interface QuerySelection extends ShapeDistance {
   sourceLayer: string
 }
+
+/** Contourization options that can cross the worker boundary: everything but the abort signal. */
+export type LayerContourOptions = Omit<ContourizeOptions, "signal">
 
 /**
  * EngineInterface object provides all the methods to manage the engine.
@@ -345,38 +349,25 @@ export abstract class EngineInterface extends DataInterface {
   }
 
   /**
-   * Render one layer at a caller-controlled size and contourize its fill mask.
-   *
-   * @param viewId View containing the layer
+   * Contourize a layer: render its artwork to a mask and trace the mask into surfaces.
+   * The result is in the layer's own coordinates (mm), without the layer's view transform, so it can be written
+   * straight back to a layer with `create_step_layer_artwork`.
+   * @param viewId View containing the layer; its step provides the artwork
    * @param layerName Layer name
-   * @param bounds World-space capture bounds
-   * @param width Capture width in pixels
-   * @param height Capture height in pixels
-   * @param turdsize Minimum pixel component size retained by Potrace
-   * @returns A flat array of single-contour artwork-format surfaces
+   * @param options Contourization options. `resolution` is in pixels per mm and sets the accuracy. Defaults to the artwork bounds at 2048 px along the longest side.
+   * @returns Surfaces: one per connected region, with holes as hole contours. Empty when the layer has no artwork.
+   * @throws Error when the layer is not found or the requested image exceeds `options.maxPixels`
    */
-  public static async read_view_layer_contours(
-    viewId: string,
-    layerName: string,
-  ): Promise<ImageData> {
+  public static async read_view_layer_contours(viewId: string, layerName: string, options: LayerContourOptions = {}): Promise<Surface[]> {
     const view = EngineInterface._get_view(viewId)
     const layer = view.layers.find((candidate) => candidate.dataLayer.layer.name === layerName)
     if (!layer) throw new Error(`Layer ${layerName} not found`)
-    // const layerBounds = layer.getBoundingBox()
-    // const bounds = {
-    //   x: layerBounds.min[0],
-    //   y: layerBounds.min[1],
-    //   width: layerBounds.max[0] - layerBounds.min[0],
-    //   height: layerBounds.max[1] - layerBounds.min[1],
-    // }
-    // console.log(bounds)
-    // const renderer = new ShapesToContourRenderer({ regl: Engine.regl, artwork: layer.artwork, bounds, width: 1024, height: 1024 })
-    // try {
-    //   return renderer.capture()
-    // } finally {
-    //   renderer.destroy()
-    // }\
-    return layer.capture(view.transform.viewBox.width, view.transform.viewBox.height)
+    const contourizer = new Contourizer({ regl: Engine.regl, image: layer.artwork })
+    try {
+      return await contourizer.contourize(options)
+    } finally {
+      contourizer.destroy()
+    }
   }
 
   // /**

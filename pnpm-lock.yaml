@@ -380,41 +380,11 @@ importers:
         specifier: ^25.9.1
         version: 25.9.1
 
-  packages/contours:
-    dependencies:
-      '@grx/artwork-format':
-        specifier: workspace:*
-        version: link:../artwork-format
-      esm-potrace-wasm:
-        specifier: ^0.5.1
-        version: 0.5.1
-      typescript:
-        specifier: ^7.0.2
-        version: 7.0.2
-    devDependencies:
-      '@grx/typescript-config':
-        specifier: workspace:*
-        version: link:../typescript-config
-      '@types/node':
-        specifier: ^26.2.0
-        version: 26.2.0
-      tsdown:
-        specifier: ^0.22.14
-        version: 0.22.14(@volar/typescript@2.4.28(typescript@7.0.2))(tsx@4.23.12)(typescript@7.0.2)
-      vitest:
-        specifier: ^4.1.11
-        version: 4.1.11(@types/node@26.2.0)(vite@8.2.2(@types/node@26.2.0)(esbuild@0.26.0)(jiti@2.7.0)(tsx@4.23.12))
-
-  packages/contours-vtracer: {}
-
   packages/engine:
     dependencies:
       '@grx/artwork-format':
         specifier: workspace:*
         version: link:../artwork-format
-      '@grx/contours':
-        specifier: workspace:*
-        version: link:../contours
       '@grx/importer-dxf':
         specifier: workspace:*
         version: link:../importer-dxf
@@ -2782,9 +2752,6 @@ packages:
     resolution: {integrity: sha512-2NlIDTwUWJN0mRPQOdtQBzbUHvdGY2P1VXSyU83Q3xKxM7WHX2Ql8dKq782Q9TgQUNOLEzEYu9bzLNj1q88I5w==}
     engines: {node: '>=6.0'}
     hasBin: true
-
-  esm-potrace-wasm@0.5.1:
-    resolution: {integrity: sha512-FQRYdusO24eILzBoa5uUSdFjH2I9wgOE+Ex1/tfj8l9+4OIsrMPSi+eJ4wR2FBfUq4thHDL2bFtxYQCxVZ7grQ==}
 
   esprima@4.0.1:
     resolution: {integrity: sha512-eGuFFw7Upda+g4p+QHvnW0RyTX/SVeJBDM/gCtMARO0cLuT2HcEKnTPvhjV6aGeqrCB/sbNop0Kszm0jsaWU4A==}
@@ -6445,8 +6412,6 @@ snapshots:
       esutils: 2.0.3
     optionalDependencies:
       source-map: 0.6.1
-
-  esm-potrace-wasm@0.5.1: {}
 
   esprima@4.0.1: {}
 

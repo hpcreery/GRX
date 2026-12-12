@@ -124,9 +124,14 @@ export class ShapesShaderCollection extends UpdateEventTarget {
     }
 
     this.update()
-    this.artworkBufferCollection.onUpdate(() => {
-      this.update()
-    })
+    // Bound to this collection's own controller so that destroy() detaches it from the (longer lived) artwork.
+    this.artworkBufferCollection.addEventListener(
+      "update",
+      () => {
+        this.update()
+      },
+      { signal: this.controller.signal },
+    )
   }
 
   public update(): this {
@@ -136,6 +141,24 @@ export class ShapesShaderCollection extends UpdateEventTarget {
       this._update()
     }, this.updateDelay)
 
+    return this
+  }
+
+  /**
+   * Applies a pending upload now instead of waiting for the debounce timer, including the nested step and repeat renderers
+   * and the shared symbol texture. Macros are shared by all artwork, see {@link MacroShaderCollection.flush}.
+   * Needed before rendering right after the artwork changed.
+   */
+  public flush(): this {
+    if (this.updateTimer) {
+      clearTimeout(this.updateTimer)
+      this.updateTimer = null
+      this._update()
+    }
+    this.stepAndRepeats.forEach((stepAndRepeat) => {
+      stepAndRepeat.shapeShaderAttachments.flush()
+    })
+    SymbolShaderCollection.flush()
     return this
   }
 
@@ -256,6 +279,10 @@ export class ShapesShaderCollection extends UpdateEventTarget {
 
   public destroy(): this {
     super.unSubscribe()
+    if (this.updateTimer) {
+      clearTimeout(this.updateTimer)
+      this.updateTimer = null
+    }
     this.shaderAttachment.pads.buffer.destroy()
     this.shaderAttachment.pads.length = 0
     this.shaderAttachment.lines.buffer.destroy()
@@ -347,6 +374,15 @@ export abstract class SymbolShaderCollection {
     }, SymbolShaderCollection.updateDelay)
   }
 
+  /** Applies a pending symbol upload now instead of waiting for the debounce timer. */
+  public static flush(): void {
+    if (SymbolShaderCollection.updateTimer) {
+      clearTimeout(SymbolShaderCollection.updateTimer)
+      SymbolShaderCollection.updateTimer = null
+      SymbolShaderCollection._update()
+    }
+  }
+
   private static _update(): void {
     if (SymbolBufferCollection.length == 0) return
     const data = new Float32Array(SymbolBufferCollection.buffer).slice(0, SYMBOL_PARAMETERS.length * SymbolBufferCollection.length)
@@ -377,6 +413,18 @@ export abstract class MacroShaderCollection {
       MacroShaderCollection._update()
     }, MacroShaderCollection.updateDelay)
     return
+  }
+
+  /** Applies a pending macro update now instead of waiting for the debounce timer. */
+  public static flush(): void {
+    if (MacroShaderCollection.updateTimer) {
+      clearTimeout(MacroShaderCollection.updateTimer)
+      MacroShaderCollection.updateTimer = null
+      MacroShaderCollection._update()
+    }
+    MacroShaderCollection.macros.forEach((macro) => {
+      macro.shapeShaderAttachments.flush()
+    })
   }
 
   private static _update(): void {

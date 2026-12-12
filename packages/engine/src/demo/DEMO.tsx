@@ -2,7 +2,7 @@ import React, { type JSX, useMemo } from "react"
 import "./demo.css"
 import * as Shapes from "@grx/artwork-format/shape"
 import * as Symbols from "@grx/artwork-format/symbol"
-import { Box, Button, Flex, SegmentedControl, Switch } from "@mantine/core"
+import { Box, Button, Flex, NativeSelect, NumberInput, SegmentedControl, Switch, Text } from "@mantine/core"
 import { type PointerEvent, PointerEvents, Renderer } from ".."
 import { POINTER_MODES, type POINTER_MODES_MAP, SNAP_MODES, type SNAP_MODES_MAP } from "../types"
 
@@ -1982,31 +1982,12 @@ function DemoApp(): JSX.Element {
             >
               Refresh Layers
             </Button>
-            <Button
-              onClick={async (): Promise<void> => {
-                try {
-                  await renderer.test("box1", "asdf")
-                  const result = await renderer.engine.interface.read_view_layer_contours(
-                    "box1",
-                    "asdf",
-                    // { x: -3, y: -3, width: 6, height: 10 },
-                    // 1024,
-                    // 1024,
-                  )
-                  const output = result
-                  console.log("Contourized asdf layer:", result)
-                  // setContourOutput(output)
-                  renderer.engine.interface.create_layer(project, "asdf_contours")
-                  // renderer.engine.interface.update_step_layer_artwork(project, step1, "asdf_contours", result)
-                } catch (error) {
-                  const message = error instanceof Error ? error.message : String(error)
-                  console.error("Contourization failed:", error)
-                  // setContourOutput(`Contourization failed: ${message}`)
-                }
-              }}
-            >
-              Contourize asdf Layer
-            </Button>
+            <ContourizeLayer
+              renderer={renderer}
+              project={project}
+              steps={[step1, step2]}
+              onLayersChanged={async (): Promise<void> => setLayers(await renderer.interface.read_layers_list(project))}
+            />
             {layers.map((layer, i) => {
               return (
                 <div key={i}>
@@ -2028,6 +2009,78 @@ function DemoApp(): JSX.Element {
         </>
       ) : null}
     </>
+  )
+}
+
+interface ContourizeLayerProps {
+  renderer: Renderer
+  project: string
+  steps: string[]
+  onLayersChanged: () => void
+}
+
+/**
+ * Contourizes the selected layer of a step into surfaces and writes them to a new `<layer>_contours` layer in the same step.
+ * View ids and step names are the same in this demo.
+ */
+function ContourizeLayer({ renderer, project, steps, onLayersChanged }: ContourizeLayerProps): JSX.Element {
+  const [step, setStep] = React.useState(steps[0])
+  const [layers, setLayers] = React.useState<string[]>([])
+  const [layer, setLayer] = React.useState<string>()
+  // Pixels per mm. Empty lets the engine fit the artwork in 2048 px.
+  const [resolution, setResolution] = React.useState<number | string>("")
+  const [busy, setBusy] = React.useState(false)
+  const [status, setStatus] = React.useState("")
+
+  const refreshLayers = React.useCallback(async (): Promise<void> => {
+    const names = await renderer.interface.read_layers_list(project)
+    setLayers(names)
+    setLayer((current) => (current && names.includes(current) ? current : names[0]))
+  }, [renderer, project])
+
+  React.useEffect(() => {
+    refreshLayers()
+  }, [refreshLayers])
+
+  const contourize = async (): Promise<void> => {
+    if (!layer) return
+    setBusy(true)
+    setStatus("Contourizing...")
+    try {
+      const started = performance.now()
+      const surfaces = await renderer.engine.interface.read_view_layer_contours(step, layer, {
+        resolution: typeof resolution === "number" ? resolution : undefined,
+      })
+      if (surfaces.length === 0) {
+        setStatus(`${layer} has no artwork in ${step}`)
+        return
+      }
+      const contourLayer = `${layer}_contours`
+      if (!(await renderer.interface.read_layers_list(project)).includes(contourLayer)) {
+        await renderer.interface.create_layer(project, contourLayer)
+      }
+      await renderer.interface.create_step_layer_artwork(project, step, contourLayer, surfaces)
+      await refreshLayers()
+      onLayersChanged()
+      setStatus(`${surfaces.length} surfaces in ${contourLayer} (${Math.round(performance.now() - started)} ms)`)
+    } catch (error) {
+      console.error("Contourization failed:", error)
+      setStatus(error instanceof Error ? error.message : String(error))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Flex gap="xs" direction="column">
+      <NativeSelect label="Step" data={steps} value={step} onChange={(e): void => setStep(e.currentTarget.value)} />
+      <NativeSelect label="Layer" data={layers} value={layer ?? ""} onFocus={refreshLayers} onChange={(e): void => setLayer(e.currentTarget.value)} />
+      <NumberInput label="Resolution (px/mm)" placeholder="auto" min={0} value={resolution} onChange={setResolution} />
+      <Button loading={busy} disabled={!layer} onClick={contourize}>
+        Contourize Layer
+      </Button>
+      <Text size="xs">{status}</Text>
+    </Flex>
   )
 }
 

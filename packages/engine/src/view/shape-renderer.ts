@@ -434,12 +434,13 @@ export class ShapeRenderer extends UpdateEventTarget {
   private drawSurfaceWithHoles(): this {
     if (this.shapeShaderAttachments.shaderAttachment.surfaces.withHoles.length === 0) return this
     this.shapeShaderAttachments.shaderAttachment.surfaces.withHoles.forEach((attachment) => {
-      this.regl.clear({
-        framebuffer: this.surfaceFrameBuffer,
-        color: [0, 0, 0, 1],
-        depth: 0,
-      })
       this.drawSurfaceFrameBuffer(() => {
+        // Clear inside the command: its preRender resizes the framebuffer, which discards anything cleared before it.
+        this.regl.clear({
+          framebuffer: this.surfaceFrameBuffer,
+          color: [0, 0, 0, 1],
+          depth: 0,
+        })
         this.drawCollections.drawSurfaces(attachment)
       })
       this.drawCollections.drawGroupedShapes({
@@ -572,15 +573,16 @@ export class MacroRenderer extends ShapeRenderer {
       super.render()
       return
     }
-    this.regl.clear({
-      framebuffer: this.framebuffer,
-      color: [0, 0, 0, 0],
-      stencil: 0,
-      depth: 0,
-    })
     const tempPol = this.transform.polarity
     this.transform.polarity = 1
     this.drawMacro(() => {
+      // Clear inside the command: its preRender resizes the framebuffer, which discards anything cleared before it.
+      this.regl.clear({
+        framebuffer: this.framebuffer,
+        color: [0, 0, 0, 0],
+        stencil: 0,
+        depth: 0,
+      })
       super.render()
     })
     this.transform.polarity = tempPol

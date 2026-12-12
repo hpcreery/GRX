@@ -467,20 +467,6 @@ export class Renderer {
     createEl.remove()
   }
 
-  public async test(viewId: string, layerName: string): Promise<void> {
-    console.log("Test method called")
-    const imageData = await this.engine.interface.read_view_layer_contours(viewId, layerName)
-    console.log("Image data from test method", imageData)
-    const canvas = document.createElement("canvas")
-    canvas.width = imageData.width
-    canvas.height = imageData.height
-    const context = canvas.getContext("2d")
-    if (context) {
-      context.putImageData(imageData, 0, 0)
-      document.body.appendChild(canvas)
-    }
-  }
-
   // public async getStats(): Promise<Stats> {
   //   return this.engine.getStats()
   // }
