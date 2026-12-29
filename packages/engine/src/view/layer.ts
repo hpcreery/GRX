@@ -35,13 +35,20 @@ export default class LayerRenderer extends ShapeRenderer {
 
   private drawLayer: REGL.DrawCommand<REGL.DefaultContext & DrawWorldContext & LayerContext>
   private drawZOffset: REGL.DrawCommand
+  private drawSlice: REGL.DrawCommand<REGL.DefaultContext,
+    { zSlice: number; sliceShade: number }
+  >
 
   public framebuffer: REGL.Framebuffer2D
 
   private previousContextString = ""
   private previousTransformString = ""
   private previousColorString = ""
+  private previousExtrusionString = ""
   private artworkChanged = false
+
+  // private zSlice = 0
+  // private sliceShade = 1
 
   constructor(props: LayerRendererProps) {
     const image = props.dataLayer.artwork
@@ -87,6 +94,17 @@ export default class LayerRenderer extends ShapeRenderer {
       },
     })
 
+    this.drawSlice = this.regl<{}, {}, { zSlice: number; sliceShade: number }>({
+      uniforms: {
+        u_ZOffset: (_context: REGL.DefaultContext, props: { zSlice: number; sliceShade: number }) => this.getZOffset() + props.zSlice,
+        u_Color: (_context: REGL.DefaultContext, props: { zSlice: number; sliceShade: number }) => {
+          const c = this.color
+          const s = props.sliceShade
+          return [c[0] * s, c[1] * s, c[2] * s, c[3]]
+        },
+      },
+    })
+
     this.shapeShaderAttachments.onUpdate(() => {
       this.artworkChanged = true
     })
@@ -100,17 +118,20 @@ export default class LayerRenderer extends ShapeRenderer {
     const contextCopyStr = JSON.stringify(contextCopy)
     const transformCopyStr = JSON.stringify(transformCopy)
     const colorCopyStr = JSON.stringify(this.color)
+    const extrusionCopyStr = JSON.stringify([this.getZOffset(), this.dataLayer.layer.thickness])
     if (
       this.previousContextString == contextCopyStr &&
       !this.artworkChanged &&
       this.previousTransformString == transformCopyStr &&
-      this.previousColorString == colorCopyStr
+      this.previousColorString == colorCopyStr &&
+      this.previousExtrusionString == extrusionCopyStr
     ) {
       return false
     }
     this.previousContextString = contextCopyStr
     this.previousTransformString = transformCopyStr
     this.previousColorString = colorCopyStr
+    this.previousExtrusionString = extrusionCopyStr
     this.artworkChanged = false
     return true
   }
@@ -127,8 +148,44 @@ export default class LayerRenderer extends ShapeRenderer {
         color: [0, 0, 0, 0],
         depth: 0,
       })
-      super.render()
+
+      const { ENABLE_3D, LAYER_EXTRUSION } = context.viewSettings
+      if (ENABLE_3D && LAYER_EXTRUSION) {
+        this.renderExtruded(context)
+      } else {
+        super.render()
+      }
     })
+  }
+
+  /**
+   * Renders the layer as a stack of shaded slices to fake extrusion in 3D.
+   */
+  private renderExtruded(context: REGL.DefaultContext & DrawWorldContext & LayerContext): void {
+    const zoom = context.transform.zoom
+    const thickness = this.dataLayer.layer.thickness
+    // Calculate the number of slices to render based on the layer thickness and zoom level.
+    const slices = Math.max(2, Math.floor(thickness * Math.sqrt(zoom) * 5))
+    // When the view is rotated past 90° on exactly one axis we are looking at the
+    // back of the layer, so the slice order and shading direction are reversed.
+    const rotatedX = Math.abs(context.transform.rotation[0]) % 360
+    const rotatedY = Math.abs(context.transform.rotation[1]) % 360
+    const facingBack = (rotatedX > 90 && rotatedX < 270) != (rotatedY > 90 && rotatedY < 270)
+    // Render far-to-near. Clearing depth between slices makes each slice overwrite
+    // the previous one where it covers, so the nearest slice wins and further slices
+    // form the side wall.
+    const SHADE_BOTTOM = 0.55
+    for (let step = 0; step < slices; step++) {
+      const i = facingBack ? step : slices - 1 - step
+      const t = i / (slices - 1) // 0 = top, 1 = bottom
+      const zSlice = -t * thickness
+      // Shade darker toward the slices further from the viewer.
+      const sliceShade = facingBack ? SHADE_BOTTOM + t * (1 - SHADE_BOTTOM) : 1 - t * (1 - SHADE_BOTTOM)
+      if (step !== 0) {
+        this.regl.clear({ framebuffer: this.framebuffer, depth: 0 })
+      }
+      this.drawSlice({ zSlice, sliceShade }, () => super.render())
+    }
   }
 
   public getZOffset(): number {

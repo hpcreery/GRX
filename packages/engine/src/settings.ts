@@ -44,6 +44,8 @@ export interface ViewSettings {
   PERSPECTIVE_3D: boolean
   OUTLINE_MODE: boolean
   SKELETON_MODE: boolean
+  /** Render layers as a stack of slices so they appear extruded in 3D. */
+  LAYER_EXTRUSION: boolean
 }
 
 export const defaultViewSettings: ViewSettings = {
@@ -53,6 +55,7 @@ export const defaultViewSettings: ViewSettings = {
   PERSPECTIVE_3D: true,
   OUTLINE_MODE: false,
   SKELETON_MODE: false,
+  LAYER_EXTRUSION: true,
 }
 
 // GRID SETTINGS

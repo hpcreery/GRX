@@ -118,7 +118,7 @@ export class ViewTransform extends UpdateEventTarget implements TViewTransform {
       }
       mat4.rotateX(this.matrix3D, this.matrix3D, (rotateX * Math.PI) / 180)
       mat4.rotateY(this.matrix3D, this.matrix3D, (rotateY * Math.PI) / 180)
-      mat4.scale(this.matrix3D, this.matrix3D, [width / height, 1, zoom])
+      mat4.scale(this.matrix3D, this.matrix3D, [width / height, 1, zoom / 1000])
     } else {
       mat4.identity(this.matrix3D)
     }

@@ -628,6 +628,8 @@ export function initializeRenderers(regl: REGL.Regl): void {
       func: "greater",
       range: [0, 1],
     },
+    count: 6,
+    instances: 1,
     uniforms: {
       u_QtyFeatures: regl.prop<FrameBufferRenderAttachments, "qtyFeatures">("qtyFeatures"),
       u_RenderTexture: regl.prop<FrameBufferRenderAttachments, "renderTexture">("renderTexture"),
